@@ -1,0 +1,17 @@
+# Dev / training / eval (Apple Silicon path uses mlx-lm; GPU path uses torch+peft+bitsandbytes)
+mlx-lm>=0.31; sys_platform == "darwin"
+scikit-learn==1.7.2
+scipy==1.13.1   # 1.15.x wheel failed to import on the dev machine (macOS); 1.13.1 works
+numpy
+matplotlib
+pyyaml
+joblib
+fastapi
+uvicorn
+httpx
+pydantic>=2
+pytest==8.3.5   # pytest 9.2.0 crashed at startup on the dev machine
+torch
+transformers
+peft
+accelerate

@@ -1,0 +1,20 @@
+# Small-scale LoRA on a 4-bit base (= QLoRA-style) with MLX on Apple Silicon. Executed locally.
+model: mlx-community/Qwen2.5-1.5B-Instruct-4bit
+train: true
+data: data/mlx          # created by src/prepare_mlx_data.py (chat format)
+adapter_path: adapters/mlx
+fine_tune_type: lora
+num_layers: 16
+batch_size: 4
+iters: 400              # 400 iters x 4 = 1600 examples ~ 1.1 epochs
+learning_rate: 1.0e-4
+steps_per_report: 20
+steps_per_eval: 100
+save_every: 100
+max_seq_length: 512
+mask_prompt: true       # loss only on the assistant JSON
+seed: 0
+lora_parameters:
+  rank: 16
+  scale: 20.0
+  dropout: 0.05

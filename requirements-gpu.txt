@@ -1,0 +1,8 @@
+# extra packages for the Colab/Kaggle QLoRA run
+transformers
+peft
+accelerate
+bitsandbytes
+pyyaml
+scikit-learn
+matplotlib
