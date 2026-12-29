@@ -17,6 +17,7 @@ docker run --rm -p 7860:7860 ticket-classifier
 ```
 
 ## Hugging Face Space (Docker SDK, free CPU)
+Fastest: `HF_USER=<you> scripts/deploy_space.sh` (needs `huggingface-cli login`; asks to confirm before pushing). The README front matter already contains the Space config. Manual steps:
 1. Create a Space with SDK = Docker. 2. Push this repo; the Space's `README.md` needs this front matter (put it at the top of the README in the Space repo):
 ```
 ---

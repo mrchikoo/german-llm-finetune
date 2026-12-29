@@ -48,3 +48,8 @@ def test_unavailable_llm_backend_falls_back(monkeypatch):
         assert h["status"] == "degraded" and h["backend"] == "tfidf" and h["detail"]
         r = c.post("/classify", json={"text": "Meine Rechnung enthält einen falschen Betrag, bitte prüfen."}).json()
         assert r["fallback_used"] is True and r["backend"] == "tfidf"
+
+
+def test_demo_page(client):
+    r = client.get("/")
+    assert r.status_code == 200 and "text/html" in r.headers["content-type"] and "Classify" in r.text

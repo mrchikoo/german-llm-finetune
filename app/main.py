@@ -1,6 +1,9 @@
 from contextlib import asynccontextmanager
 
+from pathlib import Path
+
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 
 from app.classifier import Classifier
 from app.schemas import ClassifyRequest, ClassifyResponse, HealthResponse
@@ -30,3 +33,8 @@ def health():
 @app.post("/classify", response_model=ClassifyResponse)
 def classify(req: ClassifyRequest):
     return state["clf"].classify(req.text)
+
+
+@app.get("/", include_in_schema=False)
+def demo():
+    return FileResponse(Path(__file__).parent / "static" / "index.html")

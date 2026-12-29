@@ -1,3 +1,12 @@
+---
+title: German Ticket Triage
+emoji: 🎫
+sdk: docker
+app_port: 7860
+pinned: false
+short_description: LoRA fine-tune vs baselines for German support tickets (demo serves TF-IDF baseline)
+---
+
 # German support-ticket triage with a LoRA-fine-tuned LLM
 
 Fine-tune a small open-weight LLM (LoRA on a 4-bit base, i.e. QLoRA-style) to turn a German customer-support ticket into
@@ -61,17 +70,19 @@ python -m src.predict_mlx --model $M --few-shot 7 --name qwen1.5b_fewshot7    # 
 python -m src.prepare_mlx_data && python -m mlx_lm lora --config configs/mlx_lora.yaml   # ~30 min, writes adapters/mlx
 python -m src.predict_mlx --model $M --adapter adapters/mlx --name qwen1.5b_lora_mlx     # ~5 min
 python -m src.evaluate                     # -> results/{metrics.json,results.md,confusion_*.png}
-pytest -q                                  # 13 tests
+pytest -q                                  # 14 tests
 ```
 **Full QLoRA run (you must do this; free T4):** open `notebooks/colab_qlora.ipynb` in Colab (GPU runtime), set the repo URL, add an `HF_TOKEN` secret (Llama 3.2 is gated; or set `MODEL_ID` to `Qwen/Qwen2.5-1.5B-Instruct`), run all cells; it trains, evaluates base zero/few-shot + fine-tuned on the same test set and zips `results/` and the adapter. Then add the numbers to the empty table row. Expect 20-40 min of training - an estimate, not measured.
 
 ## 7. Serving
+**Web demo:** `GET /` serves a small page (paste a ticket -> category / urgency / summary). It states which backend answered; the hosted image runs the **TF-IDF baseline, not the fine-tuned LLM**, and the page says so.
+**Why the Space does not serve the fine-tuned model:** the LoRA adapter was trained with MLX (Apple-only) on a 4-bit base; it is not loadable by PEFT on Linux. Serving the LLM on a free CPU Space would need a PEFT-trained (Colab) adapter merged into the base and hosted on the Hub (a public upload, so left to the owner) and ~6 GB RAM with multi-second latency. The `hf` backend supports this via `CLASSIFIER_BACKEND/MODEL_ID/ADAPTER_PATH` once such an adapter exists.
 ```bash
 python -m src.baseline_tfidf && uvicorn app.main:app --port 7860
 curl -s localhost:7860/classify -H 'content-type: application/json' -d '{"text":"Meine Rechnung 4711 ist falsch, bitte heute noch melden."}'
 docker build -t german-ticket-classifier . && docker run -p 7860:7860 german-ticket-classifier
 ```
-`POST /classify` (pydantic-validated, 5-5000 chars) and `GET /health`. Backends via `CLASSIFIER_BACKEND`: `tfidf` (default, CPU, ms latency, extractive summary), `hf` or `mlx` (LoRA model, generated summary). If an LLM backend can't load or returns unparseable JSON, the API falls back to TF-IDF, sets `fallback_used: true`, and `/health` reports `degraded` (tested). The Docker image (CPU) was built and answered `/health` and `/classify` locally. **Nothing has been deployed or pushed anywhere**; hosting steps for a Hugging Face Space / Render / Fly are in [docs/DEPLOY.md](docs/DEPLOY.md). The shipped Docker image serves the TF-IDF model, not the fine-tuned LLM (a free CPU host cannot comfortably run a 1.5B model).
+`POST /classify` (pydantic-validated, 5-5000 chars) and `GET /health`. Backends via `CLASSIFIER_BACKEND`: `tfidf` (default, CPU, ms latency, extractive summary), `hf` or `mlx` (LoRA model, generated summary). If an LLM backend can't load or returns unparseable JSON, the API falls back to TF-IDF, sets `fallback_used: true`, and `/health` reports `degraded` (tested). The Docker image (CPU) was built and answered `/health` and `/classify` locally. **Nothing has been deployed or pushed anywhere**; hosting steps for a Hugging Face Space / Render / Fly are in [docs/DEPLOY.md](docs/DEPLOY.md); the README front matter above is the Space config (Docker SDK, port 7860) and `scripts/deploy_space.sh` is the one-command deploy (asks for confirmation; never run by me). `pytest -q`: 14 tests. The shipped Docker image serves the TF-IDF model, not the fine-tuned LLM (a free CPU host cannot comfortably run a 1.5B model).
 
 ## 8. Interview talking points
 * **Why fine-tune rather than prompt?** I measured it: same base model, 7-shot -> LoRA improved category accuracy 0.73 -> 0.88 and summary ROUGE-L 0.32 -> 0.41, with 0 % invalid JSON, and with a much shorter prompt at inference (no few-shot tokens: ~2x faster per request in my runs, 255 s vs 519 s per 252 tickets, though other jobs shared the machine). Urgency barely improved - and I can say why.
