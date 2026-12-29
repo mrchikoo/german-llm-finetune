@@ -19,7 +19,7 @@ Synthetic, 7 categories (Rechnung, Technik, Lieferung, Retoure, Vertrag, Konto, 
 |---|---|
 | Base model (run here) | `mlx-community/Qwen2.5-1.5B-Instruct-4bit` (Apache-2.0, ungated) |
 | Adaptation | LoRA rank 16, scale 20, dropout 0.05, last 16 layers, 10.6 M trainable params (0.68 %) on the frozen 4-bit base |
-| Training | MLX-LM, 400 iterations x batch 4 (~1.1 epochs), lr 1e-4, loss on the assistant JSON only (prompt masked), ~28 min on a 16 GB Apple-Silicon Mac |
+| Training | MLX-LM, 400 iterations x batch 4 (~1.1 epochs), lr 1e-4, loss on the assistant JSON only (prompt masked), roughly 30 min on a 16 GB Apple-Silicon Mac |
 | Inference | greedy, same system prompt for every method; JSON parsed strictly - unparseable/unknown labels count as errors |
 | Full run (not executed) | `src/train_qlora.py` + `configs/qlora_t4.yaml`: HF transformers + PEFT + bitsandbytes NF4, Llama 3.2 3B, fp16 on a T4; `notebooks/colab_qlora.ipynb` |
 
@@ -58,7 +58,7 @@ python -m src.baseline_tfidf               # TF-IDF + LR baseline, also writes m
 M=mlx-community/Qwen2.5-1.5B-Instruct-4bit
 python -m src.predict_mlx --model $M --name qwen1.5b_zeroshot                 # ~4 min
 python -m src.predict_mlx --model $M --few-shot 7 --name qwen1.5b_fewshot7    # ~9 min
-python -m src.prepare_mlx_data && python -m mlx_lm lora --config configs/mlx_lora.yaml   # ~28 min, writes adapters/mlx
+python -m src.prepare_mlx_data && python -m mlx_lm lora --config configs/mlx_lora.yaml   # ~30 min, writes adapters/mlx
 python -m src.predict_mlx --model $M --adapter adapters/mlx --name qwen1.5b_lora_mlx     # ~5 min
 python -m src.evaluate                     # -> results/{metrics.json,results.md,confusion_*.png}
 pytest -q                                  # 13 tests
