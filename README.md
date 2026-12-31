@@ -94,3 +94,6 @@ docker build -t german-ticket-classifier . && docker run -p 7860:7860 german-tic
 
 ## Repo layout
 `data/` generator + splits + [data card](docs/DATA_CARD.md) - `src/` (common, baseline, MLX/HF predict, train_qlora, evaluate) - `configs/` - `notebooks/colab_qlora.ipynb` - `app/` FastAPI - `tests/` - `results/` - `Dockerfile` - `docs/DEPLOY.md`. Large artefacts (`adapters/`, `models/`) are git-ignored; regenerate with the commands above.
+
+## License
+MIT (code and synthetic data). Base models keep their own licences (Qwen2.5-1.5B: Apache-2.0; Llama 3.2: Meta community licence).
